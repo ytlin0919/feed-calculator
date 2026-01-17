@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>銜接料換算</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 420px;
+      margin: auto;
+      padding: 20px;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      font-size: 16px;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 12px;
+      background: #f4f4f4;
+    }
+  </style>
+</head>
+<body>
+
+<h2>銜接料換算表</h2>
+
+<label>銜接期別</label>
+<select id="feedType">
+  <option value="stage1">銜接一期</option>
+  <option value="stage2">銜接二期</option>
+  <option value="stage3">銜接三期</option>
+</select>
+
+<label>總重量（kg）</label>
+<input type="number" id="totalWeight" placeholder="例如 1000">
+
+<button onclick="calculate()">換算</button>
+
+<div class="result" id="result"></div>
+
+<script>
+  /* ===== 設定區（你以後只需要改這裡） ===== */
+  const config = {
+    stage1: { milkRatio: 0.25, feedRatio: 0.75 },
+    stage2: { milkRatio: 0.50, feedRatio: 0.50 },
+    stage3: { milkRatio: 0.25, feedRatio: 0.75 }
+  };
+
+  const ADDITIVE_LAURIC = 0.004;   // 月桂寶 0.4%
+  const ADDITIVE_GOODPIG = 0.002; // 豬好養 0.2%
+  const MILK_BAG_WEIGHT = 20;     // 人工乳 20kg / 包
+  /* ======================================== */
+
+  function calculate() {
+    const type = document.getElementById("feedType").value;
+    const total = parseFloat(document.getElementById("totalWeight").value);
+
+    if (isNaN(total) || total <= 0) {
+      alert("請輸入正確重量");
+      return;
+    }
+
+    const milk = total * config[type].milkRatio;
+    const feed = total * config[type].feedRatio;
+
+    const milkBags = Math.round(milk / MILK_BAG_WEIGHT);
+
+    const lauric = milk * ADDITIVE_LAURIC;
+    const goodPig = milk * ADDITIVE_GOODPIG;
+
+    document.getElementById("result").innerHTML = `
+      <strong>換算結果：</strong><br>
+      人工乳：${milk.toFixed(2)} kg<br>
+      人工乳包數（20kg/包）：<strong>${milkBags} 包</strong><br>
+      1號桶飼料：${feed.toFixed(2)} kg<br><br>
+
+      <strong>添加劑（以人工乳重量計）：</strong><br>
+      月桂寶：${lauric.toFixed(2)} kg<br>
+      豬好養：${goodPig.toFixed(2)} kg
+    `;
+  }
+</script>
+
+</body>
+</html>
